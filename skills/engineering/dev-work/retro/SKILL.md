@@ -24,6 +24,41 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 4. Present these candidates to the user, in order of severity.
 
+5. Record actionable candidates in `IMPROVEMENTS.md` at the repository root. If there are no candidates, do not create an empty file.
+
+Create the file if it does not exist. Append one entry for each distinct candidate. If a matching candidate already exists, add any new evidence without duplicating it or changing its status. Do not reopen a rejected candidate; only create a new entry if the evidence supports a materially different recommendation.
+
+Each entry must contain:
+
+- A stable, short ID
+- The date
+- `Status: Proposed`
+- Severity
+- Category
+- A traceable evidence reference to the session or specific moment
+- The recommendation
+- The intended target, such as a lint rule, test, hook, CI job, standards file or navigation pointer
+- A validation step for deciding whether the candidate works
+
+Use this shape:
+
+```markdown
+## RETRO-YYYYMMDD-N
+
+- **Date:** YYYY-MM-DD
+- **Status:** Proposed
+- **Severity:** High | Medium | Low
+- **Category:** Automated check | Coding standards | Navigation | Tool economy | Information access | No-op | AGENTS.md
+- **Evidence:** What happened, and the session moment that supports it
+- **Recommendation:** What guardrail or environment change is proposed
+- **Target:** The exact file, check or tool it would affect
+- **Validation:** How to prove it catches the problem without blocking good changes
+```
+
+`Proposed` means awaiting human review. The human changes it to `Accepted` to authorize implementation or `Rejected` to dismiss it. Change it to `Implemented` only after the accepted change is made and validated.
+
+Writing `IMPROVEMENTS.md` is the only environment change this skill performs. Do not edit lint rules, tests, hooks, CI, standards files, or steering files during the retro.
+
 ## Reference
 
 ### Implementation vs Review

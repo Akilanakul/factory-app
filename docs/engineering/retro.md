@@ -2,7 +2,7 @@
 
 `retro` looks back over a coding [session](https://www.aihero.dev/ai-coding-dictionary/session) and suggests improvements to the agent's **[environment](https://www.aihero.dev/ai-coding-dictionary/environment)**, so the next run goes better. It reads the session's own record (the current one by default, or one you point it at in the session logs). It finds the moments where the agent struggled, and gives you a list of candidate fixes, most severe first.
 
-It changes the environment, not the code. Take the bug the agent shipped, the file it needed twenty [tool calls](https://www.aihero.dev/ai-coding-dictionary/tool-call) to find, or the rule the reviewer missed. `retro` does not fix any of them directly. It asks what in the repo let them happen, and proposes the check, pointer, or standard that prevents them next time. It also only proposes. Nothing changes until you pick a candidate.
+It does not change the code or the rules the agent follows. Take the bug the agent shipped, the file it needed twenty [tool calls](https://www.aihero.dev/ai-coding-dictionary/tool-call) to find, or the rule the reviewer missed. `retro` asks what in the repo let them happen and proposes a check, pointer, or standard that could prevent them next time. It records those proposals in `IMPROVEMENTS.md`; nothing operational changes until you pick one.
 
 ## When to reach for it
 
@@ -28,11 +28,26 @@ The leading idea is that standards belong to the **reviewer**, not the implement
 
 Before `retro` writes any rule, it classifies the violation. A **mechanical** violation (a banned API, an import shape, a file-location rule) gets a deterministic check, because a check can fail and a sentence in a standards file can't. Only real judgement calls, which no linter can enforce, become prose. If the repo has no guardrail at all (no pre-commit hook, and no CI job that runs lint, typecheck, and tests), `retro` reports that as a finding of its own.
 
+Actionable candidates go in `IMPROVEMENTS.md` at the repository root. The file is a proposed backlog, not an applied configuration. Each entry records its evidence, severity, category, target, and validation step. Status starts at `Proposed`; you change it to `Accepted` to authorize implementation or `Rejected` to dismiss it. Mark it `Implemented` only after the accepted change is made and validated. If there are no candidates, `retro` does not create an empty file. Existing decisions are preserved, and rejected items are not reopened unless new evidence supports a materially different recommendation.
+
+The learning loop is explicit:
+
+```txt
+session bug or missed review
+  -> retro
+  -> IMPROVEMENTS.md
+  -> human decision
+  -> implementation
+  -> validation
+```
+
+`retro` can create or append to the queue, but it does not edit lint rules, tests, hooks, CI, coding standards, or steering files itself.
+
 ## Common questions
 
 **Does it write the lint rule itself, or wait for a yes? Can I wire it to run after every session?**
 
-It waits. `retro` only proposes. Nothing changes until you pick a candidate, so it edits nothing by hand and installs no hook automatically. This is deliberate. One user asked for exactly this after being "burned by auto-hooks that blocked good changes." It takes judgement to decide what deserves a permanent check, so the skill stays [human-in-the-loop](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop) and user-invoked. Some users do run it after every implementation run. But a smooth session has little to teach, so a run after every session mostly produces rules nobody needed. There is no dry-run mode. A proposed check is code like any other, so try it against the repo before you let it block merges.
+It waits for human approval. `retro` proposes candidates and records them in `IMPROVEMENTS.md`. It does not edit lint rules or install hooks automatically. This is deliberate. One user asked for exactly this after being "burned by auto-hooks that blocked good changes." It takes judgement to decide what deserves a permanent check, so the skill stays [human-in-the-loop](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop) and user-invoked. Some users do run it after every implementation run. But a smooth session has little to teach, so a run after every session mostly produces rules nobody needed. A proposed check is code like any other, so try it against the repo before you let it block merges.
 
 **Won't this pile up lint rules forever? Does it ever suggest removing one?**
 
